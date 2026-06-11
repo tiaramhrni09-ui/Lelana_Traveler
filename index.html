@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lelana — Temukan Indonesia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Serif+Display:ital@0;1&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #E8EDF5; font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 0 3rem; }
+
+  /* PHONE */
+  .phone { width: 360px; background: #F7F3F0; border-radius: 40px; overflow: hidden; box-shadow: 0 40px 100px rgba(15,28,48,0.22); position: relative; max-height: 88vh; overflow-y: auto; scroll-behavior: smooth; }
+  .phone::-webkit-scrollbar { display: none; }
+
+  .status-bar { background: #0F1C30; color: white; display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 6px; font-size: 12px; font-weight: 600; position: sticky; top: 0; z-index: 100; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* =========================================
+     SCREEN 1: BERANDA
+  ========================================= */
+  .home-header { background: linear-gradient(160deg, #0F1C30 0%, #1B3A6A 60%, #2E4A7A 100%); padding: 18px 20px 60px; color: white; position: relative; overflow: hidden; }
+  .home-header::before { content: ''; position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,0.07); }
+  .home-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .app-logo { display: flex; align-items: center; }
+  
+  .notif-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.15); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; position: relative; }
+  .notif-dot { width: 8px; height: 8px; background: #FF6B6B; border-radius: 50%; position: absolute; top: 5px; right: 5px; border: 1.5px solid #0F1C30; }
+  .home-greeting { font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 2px; }
+  .home-title { font-family: 'DM Serif Display', serif; font-size: 22px; font-weight: 400; line-height: 1.2; margin-bottom: 14px; }
+  .home-title em { color: #F0C87A; font-style: italic; }
+
+  /* CITY SELECTOR */
+  .city-selector-wrap { position: relative; z-index: 1; }
+  .city-selector-bar { background: white; border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: box-shadow 0.2s; }
+  .city-selector-bar:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+  .city-sel-icon { font-size: 16px; color: #2E4A7A; flex-shrink: 0; }
+  .city-sel-text { flex: 1; }
+  .city-sel-label { font-size: 10px; color: #7A8FA8; font-weight: 500; }
+  .city-sel-val { font-size: 13px; font-weight: 700; color: #3A1E2E; }
+  .city-sel-arrow { font-size: 11px; color: #7A8FA8; transition: transform 0.2s; }
+  .city-sel-arrow.open { transform: rotate(180deg); }
+
+  .city-dropdown { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: white; border-radius: 14px; box-shadow: 0 12px 40px rgba(15,28,48,0.18); z-index: 200; overflow: hidden; display: none; max-height: 240px; overflow-y: auto; }
+  .city-dropdown.open { display: block; }
+  .city-option { padding: 11px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; color: #3A1E2E; font-weight: 500; transition: background 0.12s; border-bottom: 0.5px solid #F5F0EE; }
+  .city-option:last-child { border-bottom: none; }
+  .city-option:hover { background: #EEF2FA; }
+  .city-option.selected { background: #EEF2FA; color: #1B2A4A; font-weight: 700; }
+  .city-option-flag { font-size: 16px; width: 24px; text-align: center; }
+  .city-option-check { margin-left: auto; font-size: 12px; color: #1B2A4A; }
+
+  .home-body { background: #F7F3F0; padding: 16px; margin-top: -38px; }
+
+  .section-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .section-title { font-size: 13px; font-weight: 700; color: #3A1E2E; }
+  .see-all { font-size: 11px; color: #C8923A; font-weight: 600; cursor: pointer; }
+
+  /* ADS */
+  .ads-label { font-size: 10px; color: #CCC; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .ads-label::after { content: ''; flex: 1; height: 0.5px; background: #E0D8D4; }
+  .ad-banner { border-radius: 16px; overflow: hidden; cursor: pointer; box-shadow: 0 3px 14px rgba(0,0,0,0.1); transition: transform 0.18s; display: block; text-decoration: none; margin-bottom: 8px; position: relative; }
+  .ad-banner:hover { transform: translateY(-2px); }
+  .ad-inner { padding: 14px 16px; display: flex; align-items: center; gap: 12px; min-height: 70px; }
+  .ad-logo { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; background: rgba(255,255,255,0.22); }
+  .ad-text { flex: 1; }
+  .ad-title { font-size: 13px; font-weight: 800; color: white; line-height: 1.2; }
+  .ad-desc { font-size: 11px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+  .ad-cta { background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.4); color: white; font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 8px; flex-shrink: 0; white-space: nowrap; }
+  .ad-sponsored { position: absolute; top: 7px; right: 8px; background: rgba(0,0,0,0.22); color: rgba(255,255,255,0.7); font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 5px; }
+
+  /* GUIDE HORIZONTAL SCROLL CARDS */
+  .guide-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: none; }
+  .guide-scroll::-webkit-scrollbar { display: none; }
+  .guide-card { flex-shrink: 0; width: 148px; background: white; border-radius: 18px; overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 2px 12px rgba(15,28,48,0.08); }
+  .guide-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(15,28,48,0.14); }
+  .guide-card-header { width: 100%; height: 90px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0; position: relative; overflow: hidden; }
+  .guide-card-avatar { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: white; margin: 16px auto 0; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 3px solid rgba(255,255,255,0.3); }
+  .guide-card-badge { position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 6px; color: white; }
+  .guide-card-info { padding: 10px; }
+  .guide-card-name { font-size: 13px; font-weight: 700; color: #3A1E2E; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .guide-card-loc { font-size: 11px; color: #7A8FA8; margin-bottom: 5px; }
+  .guide-card-bottom { display: flex; align-items: center; justify-content: space-between; }
+  .guide-rating { font-size: 11px; color: #3A1E2E; font-weight: 600; }
+  .guide-price { font-size: 10px; color: #C8923A; font-weight: 700; }
+
+  /* GUIDE LIST CARDS */
+  .guide-list-card { background: white; border-radius: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; margin-bottom: 10px; cursor: pointer; transition: transform 0.15s; box-shadow: 0 2px 8px rgba(15,28,48,0.06); }
+  .guide-list-card:hover { transform: scale(1.01); }
+  .guide-list-card.promoted { border: 1.5px solid #FFD580; background: linear-gradient(135deg,#FFFDF5,white); }
+  .guide-list-avatar { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: white; flex-shrink: 0; }
+  .guide-list-avatar.promoted-ring { box-shadow: 0 0 0 2.5px #FFD580; }
+  .guide-list-info { flex: 1; min-width: 0; }
+  .guide-list-name-row { display: flex; align-items: center; gap: 5px; margin-bottom: 2px; flex-wrap: wrap; }
+  .guide-list-name { font-size: 14px; font-weight: 700; color: #3A1E2E; }
+  .promoted-badge { display: inline-flex; align-items: center; gap: 2px; background: linear-gradient(90deg,#FF8C00,#FFB830); color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+  .guide-list-loc { font-size: 11px; color: #999; margin-bottom: 4px; }
+  .guide-list-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .guide-tag { background: #FBF3E4; color: #A07010; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 5px; }
+  .guide-list-right { text-align: right; flex-shrink: 0; }
+  .guide-list-rating { font-size: 12px; font-weight: 700; color: #3A1E2E; }
+  .guide-list-trips { font-size: 10px; color: #7A8FA8; margin-top: 1px; }
+  .guide-list-price { font-size: 11px; color: #C8923A; font-weight: 700; margin-top: 4px; }
+
+  .empty-state { text-align: center; padding: 30px 20px; color: #7A8FA8; }
+  .empty-state-icon { font-size: 40px; margin-bottom: 8px; }
+  .empty-state-text { font-size: 13px; font-weight: 600; color: #888; margin-bottom: 4px; }
+  .empty-state-sub { font-size: 12px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { background: white; border-top: 1px solid #F0EBE8; padding: 12px 0 16px; display: flex; justify-content: space-around; position: sticky; bottom: 0; z-index: 50; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 10px; font-weight: 600; color: #CCC; }
+  .nav-item.active .nav-label { color: #C8923A; }
+
+  /* =========================================
+     SCREEN 2: PROFIL GUIDE
+  ========================================= */
+  .profile-header { background: linear-gradient(160deg, #0F1C30, #2A4A8A); padding: 20px 20px 24px; color: white; text-align: center; position: relative; }
+  .profile-back { position: absolute; left: 16px; top: 18px; background: rgba(255,255,255,0.15); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; cursor: pointer; }
+  .profile-share { position: absolute; right: 16px; top: 18px; background: rgba(255,255,255,0.15); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; cursor: pointer; }
+  .profile-big-avatar { width: 82px; height: 82px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: white; margin: 0 auto 10px; border: 3px solid rgba(255,255,255,0.35); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+  .profile-name { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 4px; }
+  .profile-loc { font-size: 12px; color: rgba(255,255,255,0.75); margin-bottom: 10px; }
+  .profile-badges { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 0; }
+  .profile-badge { background: rgba(255,255,255,0.18); border-radius: 8px; padding: 4px 10px; font-size: 10px; font-weight: 600; }
+  .profile-badge.green { background: #1E7A3A; }
+  .profile-badge.gold { background: linear-gradient(90deg,#A07010,#C8923A); }
+
+  .profile-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: #D8E2EE; }
+  .stat-box { background: white; padding: 14px 8px; text-align: center; }
+  .stat-val { font-size: 18px; font-weight: 700; color: #1B2A4A; }
+  .stat-label { font-size: 10px; color: #7A8FA8; margin-top: 2px; }
+
+  .profile-body { background: #F7F3F0; padding: 14px; }
+  .profile-section { background: white; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .profile-section-title { font-size: 13px; font-weight: 700; color: #3A1E2E; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .profile-bio { font-size: 13px; color: #666; line-height: 1.7; }
+
+  .dest-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dest-chip { background: #FBF3E4; color: #A07010; border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 600; }
+
+  .review-item { padding: 10px 0; border-bottom: 0.5px solid #F0EBE8; }
+  .review-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .review-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .reviewer-avatar { width: 28px; height: 28px; border-radius: 50%; background: #EEE; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #888; flex-shrink: 0; }
+  .reviewer-name { font-size: 12px; font-weight: 600; color: #3A1E2E; }
+  .reviewer-date { font-size: 10px; color: #BBB; margin-left: auto; }
+  .review-stars { font-size: 11px; margin-bottom: 3px; }
+  .review-text { font-size: 12px; color: #666; line-height: 1.6; }
+
+  .price-paket-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .price-paket-card { background: #F7F3F0; border-radius: 12px; padding: 10px 8px; text-align: center; border: 1.5px solid transparent; cursor: pointer; transition: all 0.15s; }
+  .price-paket-card:hover { border-color: #2E4A7A; }
+  .price-paket-icon { font-size: 18px; margin-bottom: 4px; }
+  .price-paket-name { font-size: 11px; font-weight: 700; color: #3A1E2E; }
+  .price-paket-dest { font-size: 10px; color: #7A8FA8; margin-top: 1px; }
+  .price-paket-price { font-size: 12px; font-weight: 700; color: #1B2A4A; margin-top: 4px; }
+  .price-paket-dur { font-size: 9px; color: #7A8FA8; background: #F0EBE8; border-radius: 4px; padding: 1px 5px; margin-top: 3px; display: inline-block; }
+
+  .book-guide-btn { width: 100%; background: linear-gradient(135deg, #1B2A4A, #2A4A8A); color: white; border: none; border-radius: 16px; padding: 16px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; }
+  .book-guide-btn:hover { opacity: 0.92; }
+  .chat-btn { width: 100%; background: white; color: #1B2A4A; border: 2px solid #1B2A4A; border-radius: 16px; padding: 13px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; margin-bottom: 20px; }
+
+  /* =========================================
+     SCREEN 3: BOOKING
+  ========================================= */
+  .booking-header { background: #1B2A4A; padding: 0 20px 24px; color: white; }
+  .step-bar { display: flex; align-items: center; gap: 0; padding-top: 14px; margin-bottom: 18px; }
+  .step { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
+  .step-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .step.active .step-dot { background: white; color: #1B2A4A; }
+  .step.done .step-dot { background: #4A6A9A; color: white; }
+  .step.inactive .step-dot { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); }
+  .step.active span { color: white; }
+  .step.done span { color: #A8BDD8; }
+  .step.inactive span { color: rgba(255,255,255,0.45); }
+  .step-line { flex: 1; height: 1.5px; background: rgba(255,255,255,0.25); margin: 0 6px; }
+  .booking-header h1 { font-family: 'DM Serif Display', serif; font-size: 22px; font-weight: 400; letter-spacing: -0.3px; }
+  .booking-header p { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .guide-strip { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .guide-strip-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; flex-shrink: 0; }
+  .guide-strip-name { font-size: 13px; font-weight: 600; color: white; }
+  .guide-strip-meta { font-size: 11px; color: rgba(255,255,255,0.65); }
+  .verified-badge { margin-left: auto; background: rgba(255,255,255,0.15); border-radius: 8px; padding: 4px 8px; font-size: 10px; color: white; font-weight: 600; }
+  .back-btn-hdr { background: none; border: none; color: rgba(255,255,255,0.8); cursor: pointer; padding: 0; margin-bottom: 4px; display: inline-flex; align-items: center; gap: 4px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; }
+
+  .body { background: #F7F3F0; padding: 16px; }
+  .section-label { font-size: 11px; font-weight: 700; color: #C8923A; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+
+  /* PAKET CARDS */
+  .paket-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .paket-card { border-radius: 16px; padding: 12px 8px 10px; text-align: center; cursor: pointer; border: 2px solid transparent; background: white; transition: transform 0.15s, box-shadow 0.2s; position: relative; }
+  .paket-card:hover { transform: translateY(-2px); }
+  .paket-card.sel-bronze { border-color: #CD7F32; background: #FFF7F0; box-shadow: 0 4px 14px rgba(205,127,50,0.18); }
+  .paket-card.sel-silver { border-color: #4A7AAA; background: #F3F5F9; box-shadow: 0 4px 14px rgba(138,155,184,0.2); }
+  .paket-card.sel-gold { border-color: #C8923A; background: #FBF3E4; box-shadow: 0 4px 14px rgba(212,162,76,0.2); }
+  .paket-card.sel-platinum { border-color: #A044CC; background: #F9F0FF; box-shadow: 0 4px 14px rgba(160,68,204,0.2); }
+  .paket-icon { font-size: 22px; margin-bottom: 5px; }
+  .paket-name { font-size: 12px; font-weight: 800; }
+  .paket-bronze .paket-name { color: #CD7F32; }
+  .paket-silver .paket-name { color: #6B7C9A; }
+  .paket-gold .paket-name { color: #C8923A; }
+  .paket-platinum .paket-name { color: #A044CC; }
+  .paket-dest { font-size: 10px; color: #7A8FA8; margin-top: 3px; font-weight: 500; }
+  .sel-bronze .paket-dest { color: #CD7F32; font-weight: 600; }
+  .sel-silver .paket-dest { color: #4A7AAA; font-weight: 600; }
+  .sel-gold .paket-dest { color: #C8923A; font-weight: 600; }
+  .sel-platinum .paket-dest { color: #A044CC; font-weight: 600; }
+  .paket-badge-pop { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #2E4A7A; color: white; font-size: 8px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+
+  .paket-detail { background: white; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; border-left: 3px solid #C8923A; transition: border-color 0.2s; }
+  .paket-detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 5px 0; font-size: 13px; }
+  .paket-detail-row:not(:last-child) { border-bottom: 0.5px solid #F0EBE8; }
+  .paket-detail-key { color: #888; flex-shrink: 0; }
+  .paket-detail-val { font-weight: 600; color: #3A1E2E; text-align: right; }
+  .dest-list-col { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+  .dest-item { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #3A1E2E; }
+  .dest-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .stay-banner { background: linear-gradient(135deg, #1B2A4A, #2A4A8A); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .stay-icon { font-size: 20px; }
+  .stay-text { font-size: 12px; color: white; font-weight: 500; }
+  .stay-text strong { font-weight: 700; }
+
+  .traveler-box { background: white; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .traveler-label { font-size: 13px; color: #3A1E2E; font-weight: 500; }
+  .traveler-sub { font-size: 11px; color: #7A8FA8; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper-btn { width: 30px; height: 30px; border-radius: 50%; background: #F7EEF3; border: none; font-size: 18px; font-weight: 300; color: #1B2A4A; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; line-height: 1; }
+  .stepper-btn:hover { background: #D0DCF0; }
+  .stepper-val { font-size: 16px; font-weight: 700; color: #3A1E2E; min-width: 20px; text-align: center; }
+
+  .calendar-box { background: white; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cal-month { font-size: 14px; font-weight: 700; color: #3A1E2E; }
+  .cal-nav { width: 28px; height: 28px; border-radius: 50%; background: #F7EEF3; border: none; cursor: pointer; font-size: 14px; color: #1B2A4A; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-day-name { text-align: center; font-size: 10px; font-weight: 700; color: #BBB; padding: 3px 0; }
+  .cal-day { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #3A1E2E; cursor: pointer; transition: background 0.1s; position: relative; }
+  .cal-day:hover:not(.full):not(.empty) { background: #F7EEF3; }
+  .cal-day.selected { background: #1B2A4A; color: white; font-weight: 700; }
+  .cal-day.today { border: 1.5px solid #2E4A7A; color: #2E4A7A; font-weight: 700; }
+  .cal-day.full { color: #DDD; text-decoration: line-through; cursor: not-allowed; }
+  .cal-day.full::after { content: ''; position: absolute; width: 4px; height: 4px; background: #F0A0B0; border-radius: 50%; bottom: 3px; }
+  .cal-day.empty { cursor: default; }
+  .cal-legend { display: flex; gap: 14px; margin-top: 12px; padding-top: 10px; border-top: 0.5px solid #F0EBE8; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #7A8FA8; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .time-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .time-chip { padding: 9px 6px; border-radius: 10px; text-align: center; background: white; border: 1.5px solid transparent; cursor: pointer; transition: all 0.15s; }
+  .time-chip.selected { border-color: #1B2A4A; background: #EEF2FA; }
+  .time-chip-label { font-size: 11px; font-weight: 700; color: #3A1E2E; }
+  .time-chip-sub { font-size: 10px; color: #7A8FA8; margin-top: 1px; }
+  .time-chip.selected .time-chip-label { color: #1B2A4A; }
+
+  .info-box { background: white; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+  .info-field { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .info-field:not(:last-child) { border-bottom: 0.5px solid #F0EBE8; }
+  .info-icon { font-size: 16px; flex-shrink: 0; }
+  .info-input { border: none; outline: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #3A1E2E; flex: 1; background: transparent; }
+  .info-input::placeholder { color: #CCC; }
+
+  .pickup-box { background: white; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .pickup-input { border: none; outline: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #3A1E2E; flex: 1; background: transparent; }
+  .pickup-input::placeholder { color: #CCC; }
+
+  .request-box { background: white; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+  .request-input { width: 100%; border: none; outline: none; resize: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #3A1E2E; background: transparent; height: 52px; line-height: 1.6; }
+  .request-input::placeholder { color: #CCC; }
+
+  .cancel-box { background: #EEF2FA; border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; }
+  .cancel-text { font-size: 11px; color: #1B3A6A; line-height: 1.6; }
+  .cancel-text strong { font-weight: 700; }
+
+  .summary-box { background: white; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+  .summary-row:not(:last-child) { border-bottom: 0.5px solid #F0EBE8; }
+  .summary-label { color: #888; }
+  .summary-val { font-weight: 600; color: #3A1E2E; }
+  .summary-total { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #D8E2EE; }
+  .total-label { font-size: 14px; font-weight: 700; color: #3A1E2E; }
+  .total-val { font-size: 20px; font-weight: 700; color: #1B2A4A; }
+
+  .book-btn { width: 100%; background: linear-gradient(135deg, #1B2A4A, #2A4A8A); color: white; border: none; border-radius: 16px; padding: 16px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; }
+  .book-btn:hover { opacity: 0.92; }
+  .wa-note { text-align: center; font-size: 11px; color: #7A8FA8; margin-top: 10px; padding-bottom: 4px; }
+  .wa-note span { color: #25D366; font-weight: 600; }
+
+  /* =========================================
+     SCREEN 4: PEMBAYARAN
+  ========================================= */
+  .pay-header { background: #1B2A4A; padding: 0 20px 24px; color: white; }
+  .pay-order-card { background: rgba(255,255,255,0.12); border-radius: 14px; padding: 14px; margin-top: 14px; }
+  .pay-order-title { font-size: 11px; color: rgba(255,255,255,0.65); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .pay-order-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; color: white; }
+  .pay-order-row.total { border-top: 1px solid rgba(255,255,255,0.2); margin-top: 8px; padding-top: 8px; }
+  .pay-order-label { color: rgba(255,255,255,0.7); }
+  .pay-order-val { font-weight: 700; }
+  .pay-total-big { font-size: 24px; font-weight: 700; color: white; margin-top: 4px; }
+
+  .timer-box { background: #FBF3E4; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .timer-label { font-size: 12px; color: #A07010; font-weight: 600; }
+  .timer-val { font-size: 18px; font-weight: 700; color: #A07010; font-variant-numeric: tabular-nums; }
+
+  .pay-method-card { background: white; border-radius: 14px; padding: 0; margin-bottom: 10px; overflow: hidden; }
+  .pay-method-header { padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .pay-method-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .pay-method-name { font-size: 13px; font-weight: 600; color: #3A1E2E; }
+  .pay-method-sub { font-size: 11px; color: #7A8FA8; }
+  .pay-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #DDD; margin-left: auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .pay-radio.selected { border-color: #1B2A4A; background: #1B2A4A; }
+  .pay-radio.selected::after { content: ''; width: 6px; height: 6px; background: white; border-radius: 50%; }
+  .pay-method-body { padding: 0 14px 14px; border-top: 0.5px solid #F0EBE8; display: none; }
+  .pay-method-body.open { display: block; }
+
+  .bank-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .bank-chip { background: #F7F3F0; border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; }
+  .bank-chip.selected { border-color: #1B2A4A; background: #EEF2FA; }
+  .bank-chip-name { font-size: 12px; font-weight: 700; color: #3A1E2E; }
+  .bank-chip-type { font-size: 10px; color: #7A8FA8; }
+  .va-input-box { background: #F7F3F0; border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .va-label { font-size: 11px; color: #7A8FA8; margin-bottom: 4px; }
+  .va-number { font-size: 18px; font-weight: 700; color: #1B2A4A; letter-spacing: 2px; }
+  .va-copy { font-size: 11px; color: #2E4A7A; font-weight: 600; margin-top: 4px; cursor: pointer; }
+
+  .ewallet-list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .ewallet-chip { background: #F7F3F0; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; }
+  .ewallet-chip.selected { border-color: #1B2A4A; background: #EEF2FA; }
+  .ewallet-icon { font-size: 22px; margin-bottom: 4px; }
+  .ewallet-name { font-size: 10px; font-weight: 700; color: #3A1E2E; }
+
+  .qris-box { text-align: center; margin-top: 10px; }
+  .qris-img { width: 130px; height: 130px; background: #F0EBE8; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 48px; margin: 0 auto 8px; border: 3px solid #D8E2EE; }
+  .qris-note { font-size: 11px; color: #7A8FA8; line-height: 1.6; }
+
+  .security-note { display: flex; align-items: center; gap: 8px; background: #E5F9EE; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+  .security-text { font-size: 11px; color: #1A7A40; line-height: 1.5; }
+
+  .pay-btn { width: 100%; background: linear-gradient(135deg, #1B2A4A, #2A4A8A); color: white; border: none; border-radius: 16px; padding: 16px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; margin-bottom: 8px; }
+  .pay-btn:hover { opacity: 0.92; }
+  .pay-cancel-link { text-align: center; font-size: 12px; color: #2E4A7A; cursor: pointer; margin-bottom: 20px; }
+
+  /* =========================================
+     SCREEN 5: SUKSES
+  ========================================= */
+  .success-screen { text-align: center; padding: 40px 20px 30px; }
+  .success-icon { font-size: 64px; margin-bottom: 16px; }
+  .success-title { font-family: 'DM Serif Display', serif; font-size: 24px; color: #3A1E2E; margin-bottom: 8px; }
+  .success-sub { font-size: 13px; color: #888; line-height: 1.7; margin-bottom: 20px; }
+  .booking-code-box { background: #EEF2FA; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+  .booking-code-label { font-size: 11px; color: #7A8FA8; margin-bottom: 4px; }
+  .booking-code-val { font-size: 22px; font-weight: 700; color: #1B2A4A; letter-spacing: 3px; }
+  .success-detail-box { background: white; border-radius: 14px; padding: 14px; margin-bottom: 16px; text-align: left; }
+  .success-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+  .success-row:not(:last-child) { border-bottom: 0.5px solid #F0EBE8; }
+  .success-label { color: #888; }
+  .success-val { font-weight: 600; color: #3A1E2E; }
+  .wa-btn { width: 100%; background: #25D366; color: white; border: none; border-radius: 16px; padding: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .home-back-btn { width: 100%; background: linear-gradient(135deg, #1B2A4A, #2A4A8A); color: white; border: none; border-radius: 16px; padding: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+  <div class="status-bar"><span>9:41</span><span>100%</span></div>
+
+  <!-- ========== SCREEN 1: BERANDA ========== -->
+  <div class="screen active" id="s-home">
+    <div class="home-header">
+      <div class="home-top">
+        <div class="app-logo" style="display:flex;align-items:center;gap:6px"><svg width="36" height="36" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="40" cy="40" r="36" stroke="white" stroke-width="3" fill="none" opacity="0.85"/>
+  <circle cx="40" cy="40" r="29" stroke="white" stroke-width="1.5" fill="none" opacity="0.5"/>
+  <circle cx="40" cy="40" r="22" stroke="white" stroke-width="1" fill="none" opacity="0.3"/>
+  <polygon points="40,4 44,32 40,28 36,32" fill="white"/>
+  <polygon points="40,76 44,48 40,52 36,48" fill="white" opacity="0.55"/>
+  <polygon points="76,40 48,44 52,40 48,36" fill="white" opacity="0.55"/>
+  <polygon points="4,40 32,44 28,40 32,36" fill="white"/>
+  <polygon points="67,13 50,34 52,30 48,30" fill="white" opacity="0.4"/>
+  <polygon points="13,13 30,34 28,30 32,30" fill="white" opacity="0.4"/>
+  <polygon points="67,67 50,46 52,50 48,50" fill="white" opacity="0.4"/>
+  <polygon points="13,67 30,46 28,50 32,50" fill="white" opacity="0.4"/>
+  <text x="36.5" y="16" fill="white" font-size="9" font-weight="800" font-family="Arial,sans-serif">N</text>
+  <text x="8" y="43.5" fill="white" font-size="7.5" font-weight="700" font-family="Arial,sans-serif">W</text>
+  <text x="63" y="43.5" fill="white" font-size="7.5" font-weight="700" font-family="Arial,sans-serif">E</text>
+  <text x="37" y="72" fill="white" font-size="9" font-weight="800" font-family="Arial,sans-serif">S</text>
+  <ellipse cx="36" cy="43" rx="14" ry="5.5" fill="#C8A84B" opacity="0.95"/>
+  <ellipse cx="50" cy="44.5" rx="7" ry="4" fill="#C8A84B" opacity="0.85"/>
+  <ellipse cx="32" cy="41" rx="5" ry="3.5" fill="#BFA040" opacity="0.8"/>
+  <circle cx="40" cy="32" r="5.5" fill="white"/>
+  <polygon points="40,41 36.5,33 43.5,33" fill="white"/>
+  <circle cx="40" cy="32" r="2.5" fill="#1B2A4A"/>
+  <text x="38.2" y="33.5" fill="white" font-size="4" font-family="Arial">★</text>
+</svg><div style="display:flex;flex-direction:column;line-height:1.05"><span style="font-family:'DM Serif Display',serif;font-size:16px;font-weight:900;color:white;letter-spacing:2px;text-transform:uppercase">LELANA</span><span style="font-size:6px;color:rgba(255,255,255,0.7);letter-spacing:0.06em;text-transform:uppercase">Guide Terverifikasi. Harga Transparan. Perjalanan Tak Terlupakan</span></div></div>
+        <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+      </div>
+      <div class="home-greeting">Selamat datang, Traveler! 👋</div>
+      <div class="home-title">Temukan <em>Guide</em><br>Terbaik untukmu</div>
+      <!-- City Selector -->
+      <div class="city-selector-wrap">
+        <div class="city-selector-bar" onclick="toggleCityDropdown()">
+          <span class="city-sel-icon">📍</span>
+          <div class="city-sel-text">
+            <div class="city-sel-label">Pilih Kota</div>
+            <div class="city-sel-val" id="selected-city-label">Solo, Jawa Tengah</div>
+          </div>
+          <span class="city-sel-arrow" id="city-arrow">▼</span>
+        </div>
+        <div class="city-dropdown" id="city-dropdown">
+          <div class="city-option selected" onclick="selectCity('all','Semua Kota')">
+            <span class="city-option-flag">🗺️</span>Semua Kota<span class="city-option-check" id="chk-all">✓</span>
+          </div>
+          <div class="city-option" onclick="selectCity('bandung','Bandung')">
+            <span class="city-option-flag">🏙️</span>Bandung<span class="city-option-check" id="chk-bandung" style="display:none">✓</span>
+          </div>
+          <div class="city-option" onclick="selectCity('yogyakarta','Yogyakarta')">
+            <span class="city-option-flag">🏛️</span>Yogyakarta<span class="city-option-check" id="chk-yogyakarta" style="display:none">✓</span>
+          </div>
+          <div class="city-option" onclick="selectCity('solo','Solo')">
+            <span class="city-option-flag">🎭</span>Solo<span class="city-option-check" id="chk-solo" style="display:none">✓</span>
+          </div>
+          <div class="city-option" onclick="selectCity('bali','Bali')">
+            <span class="city-option-flag">🌺</span>Bali<span class="city-option-check" id="chk-bali" style="display:none">✓</span>
+          </div>
+          <div class="city-option" onclick="selectCity('lombok','Lombok')">
+            <span class="city-option-flag">🏖️</span>Lombok<span class="city-option-check" id="chk-lombok" style="display:none">✓</span>
+          </div>
+          <div class="city-option" onclick="selectCity('malang','Malang')">
+            <span class="city-option-flag">🌿</span>Malang<span class="city-option-check" id="chk-malang" style="display:none">✓</span>
+          </div>
+          <div class="city-option" onclick="selectCity('jakarta','Jakarta')">
+            <span class="city-option-flag">🌆</span>Jakarta<span class="city-option-check" id="chk-jakarta" style="display:none">✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-body">
+
+      <!-- IKLAN -->
+      <div style="margin-bottom:18px">
+        <div class="ads-label">Iklan</div>
+        <a class="ad-banner" href="https://www.traveloka.com" target="_blank" rel="noopener">
+          <div class="ad-inner" style="background:linear-gradient(130deg,#003580,#0064D2)">
+            <div class="ad-logo">✈️</div>
+            <div class="ad-text"><div class="ad-title">Traveloka</div><div class="ad-desc">Tiket & hotel murah untuk trip impianmu</div></div>
+            <div class="ad-cta">Cek Promo</div>
+          </div>
+          <div class="ad-sponsored">Sponsored</div>
+        </a>
+        <a class="ad-banner" href="https://www.tokopedia.com" target="_blank" rel="noopener">
+          <div class="ad-inner" style="background:linear-gradient(130deg,#00AA5B,#009E50)">
+            <div class="ad-logo">🛍️</div>
+            <div class="ad-text"><div class="ad-title">Tokopedia</div><div class="ad-desc">Perlengkapan traveling lengkap & terpercaya</div></div>
+            <div class="ad-cta">Belanja</div>
+          </div>
+          <div class="ad-sponsored">Sponsored</div>
+        </a>
+      </div>
+
+      <!-- GUIDE PROMOTED / HORIZONTAL -->
+      <div class="section-hdr">
+        <div class="section-title" id="featured-title">🔥 Guide Promoted</div>
+        <div class="see-all">Lihat semua</div>
+      </div>
+      <div class="guide-scroll" id="guide-scroll-featured"></div>
+
+      <!-- GUIDE LIST -->
+      <div class="section-hdr">
+        <div class="section-title" id="list-title">📌 Semua Guide</div>
+        <div class="see-all">Lihat semua</div>
+      </div>
+      <div id="guide-list-container"></div>
+
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-label" style="color:#1B2A4A">Beranda</div></div>
+      <div class="nav-item"><div class="nav-icon">🗺️</div><div class="nav-label">Jelajah</div></div>
+      <div class="nav-item"><div class="nav-icon">📋</div><div class="nav-label">Booking</div></div>
+      <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">Profil</div></div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 2: PROFIL GUIDE ========== -->
+  <div class="screen" id="s-profile">
+    <div class="profile-header">
+      <button class="profile-back" onclick="goHome()">←</button>
+      <button class="profile-share">⬆️</button>
+      <div class="profile-big-avatar" id="prof-avatar" style="background:#4A6A9A">BS</div>
+      <div class="profile-name" id="prof-name">Budi Santoso</div>
+      <div class="profile-loc" id="prof-loc">📍 Solo, Jawa Tengah</div>
+      <div class="profile-badges">
+        <span class="profile-badge green">✓ Verified</span>
+        <span class="profile-badge gold" id="prof-tier-badge">🥇 Gold Guide</span>
+        <span class="profile-badge">🗣️ Indo & Eng</span>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="stat-box"><div class="stat-val" id="prof-rating">4.9</div><div class="stat-label">Rating</div></div>
+      <div class="stat-box"><div class="stat-val" id="prof-trips">187</div><div class="stat-label">Trip</div></div>
+      <div class="stat-box"><div class="stat-val" id="prof-years">5th</div><div class="stat-label">Tahun Aktif</div></div>
+    </div>
+    <div class="profile-body">
+
+      <!-- Bio -->
+      <div class="profile-section">
+        <div class="profile-section-title">👤 Tentang Guide</div>
+        <div class="profile-bio" id="prof-bio">Halo! Saya Budi, tour guide berpengalaman 5 tahun di Solo & sekitarnya. Saya akan memandu kamu menjelajahi keindahan budaya Jawa yang autentik — dari Keraton, batik, hingga kuliner tersembunyi yang wajib dicoba.</div>
+      </div>
+
+      <!-- Destinasi -->
+      <div class="profile-section">
+        <div class="profile-section-title">🗺️ Destinasi Unggulan</div>
+        <div class="dest-chips" id="prof-dests">
+          <span class="dest-chip">Keraton Solo</span>
+          <span class="dest-chip">Pasar Gede</span>
+          <span class="dest-chip">Batik Laweyan</span>
+          <span class="dest-chip">Taman Sriwedari</span>
+          <span class="dest-chip">Mangkunegaran</span>
+        </div>
+      </div>
+
+      <!-- Paket & Harga -->
+      <div class="profile-section">
+        <div class="profile-section-title">💰 Paket & Harga</div>
+        <div class="price-paket-row">
+          <div class="price-paket-card">
+            <div class="price-paket-icon">🥈</div>
+            <div class="price-paket-name">Silver</div>
+            <div class="price-paket-dest">2 Destinasi</div>
+            <div class="price-paket-price" id="pp-silver">Rp 350rb</div>
+            <div class="price-paket-dur">1 Hari</div>
+          </div>
+          <div class="price-paket-card">
+            <div class="price-paket-icon">🥇</div>
+            <div class="price-paket-name">Gold</div>
+            <div class="price-paket-dest">3 Destinasi</div>
+            <div class="price-paket-price" id="pp-gold">Rp 650rb</div>
+            <div class="price-paket-dur">2H 1M</div>
+          </div>
+          <div class="price-paket-card">
+            <div class="price-paket-icon">💎</div>
+            <div class="price-paket-name">Platinum</div>
+            <div class="price-paket-dest">5 Destinasi</div>
+            <div class="price-paket-price" id="pp-platinum">Rp 1.100rb</div>
+            <div class="price-paket-dur">3H 2M</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ulasan -->
+      <div class="profile-section">
+        <div class="profile-section-title">⭐ Ulasan Traveler</div>
+        <div class="review-item">
+          <div class="review-hdr">
+            <div class="reviewer-avatar">AN</div>
+            <div class="reviewer-name">Anisa N.</div>
+            <div class="reviewer-date">12 Mei 2025</div>
+          </div>
+          <div class="review-stars">⭐⭐⭐⭐⭐</div>
+          <div class="review-text">Guide-nya sangat ramah dan informatif! Tour di Solo jadi berasa hidup banget. Recommended banget buat yang mau explore budaya Jawa.</div>
+        </div>
+        <div class="review-item">
+          <div class="review-hdr">
+            <div class="reviewer-avatar">RW</div>
+            <div class="reviewer-name">Rudi W.</div>
+            <div class="reviewer-date">3 Apr 2025</div>
+          </div>
+          <div class="review-stars">⭐⭐⭐⭐⭐</div>
+          <div class="review-text">Mas Budi beneran tahu semua hidden gem di Solo. Kuliner yang dia rekomendasiin juga enak-enak semua. Trip paling memorable!</div>
+        </div>
+        <div class="review-item">
+          <div class="review-hdr">
+            <div class="reviewer-avatar">DL</div>
+            <div class="reviewer-name">Dina L.</div>
+            <div class="reviewer-date">18 Mar 2025</div>
+          </div>
+          <div class="review-stars">⭐⭐⭐⭐</div>
+          <div class="review-text">Paket Gold-nya worth it banget. 3 destinasi + menginap, semua terorganisir rapi. Hanya 1 bintang kurang karena agak telat jemput, tapi overall bagus!</div>
+        </div>
+      </div>
+
+      <button class="book-guide-btn" onclick="goToBooking()">🎒 Book Sekarang</button>
+      <button class="chat-btn">💬 Chat dengan Guide</button>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 3: BOOKING ========== -->
+  <div class="screen" id="s-booking">
+    <div class="booking-header">
+      <div class="step-bar">
+        <div class="step done"><div class="step-dot">✓</div><span>Guide</span></div>
+        <div class="step-line"></div>
+        <div class="step active"><div class="step-dot">2</div><span>Booking</span></div>
+        <div class="step-line"></div>
+        <div class="step inactive"><div class="step-dot">3</div><span>Bayar</span></div>
+      </div>
+      <button class="back-btn-hdr" onclick="showScreen('s-profile')">← Kembali</button>
+      <h1>Booking Trip</h1>
+      <p>Lengkapi detail perjalananmu</p>
+      <div class="guide-strip">
+        <div class="guide-strip-avatar" id="bk-avatar" style="background:#4A6A9A">BS</div>
+        <div>
+          <div class="guide-strip-name" id="bk-name">Budi Santoso</div>
+          <div class="guide-strip-meta" id="bk-meta">Solo · ⭐ 4.9</div>
+        </div>
+        <div class="verified-badge">✓ Verified</div>
+      </div>
+    </div>
+    <div class="body">
+      <!-- Pilih Paket -->
+      <div class="section-label">Pilih paket trip</div>
+      <div class="paket-row">
+        <div class="paket-card paket-silver sel-silver" id="pkg-silver" onclick="selectPaket('silver')">
+          <div class="paket-badge-pop">TERKECIL</div>
+          <div class="paket-icon">🥈</div>
+          <div class="paket-name">SILVER</div>
+          <div class="paket-dest">2 Destinasi</div>
+        </div>
+        <div class="paket-card paket-gold" id="pkg-gold" onclick="selectPaket('gold')">
+          <div class="paket-badge-pop" style="background:#C8923A">TERLARIS</div>
+          <div class="paket-icon">🥇</div>
+          <div class="paket-name">GOLD</div>
+          <div class="paket-dest">3 Destinasi</div>
+        </div>
+        <div class="paket-card paket-platinum" id="pkg-platinum" onclick="selectPaket('platinum')">
+          <div class="paket-icon">💎</div>
+          <div class="paket-name">PLATINUM</div>
+          <div class="paket-dest">5 Destinasi</div>
+        </div>
+      </div>
+      <!-- Detail paket -->
+      <div class="paket-detail" id="paket-detail-box" style="border-left-color:#C8923A">
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Durasi</span>
+          <span class="paket-detail-val" id="paket-durasi-val">2 Hari 1 Malam</span>
+        </div>
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Destinasi</span>
+          <div class="dest-list-col" id="dest-list"></div>
+        </div>
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Termasuk</span>
+          <span class="paket-detail-val" id="paket-include">Hotel 1 malam + Makan 3x</span>
+        </div>
+        <div class="paket-detail-row">
+          <span class="paket-detail-key">Harga/orang</span>
+          <span class="paket-detail-val" id="paket-price-display">Rp 650.000</span>
+        </div>
+      </div>
+      <!-- Stay banner (gold/platinum only) -->
+      <div class="stay-banner" id="stay-banner" style="display:none">
+        <div class="stay-icon">🏨</div>
+        <div class="stay-text" id="stay-banner-text"><strong>2 Hari 1 Malam</strong> — Hotel sudah termasuk dalam paket ini</div>
+      </div>
+      <!-- Traveler count -->
+      <div class="section-label">Jumlah traveler</div>
+      <div class="traveler-box">
+        <div>
+          <div class="traveler-label">Berapa orang?</div>
+          <div class="traveler-sub" id="traveler-max-note">Maks. 3 orang per trip</div>
+        </div>
+        <div class="stepper">
+          <button class="stepper-btn" onclick="changeTraveler(-1)">−</button>
+          <div class="stepper-val" id="traveler-count">1</div>
+          <button class="stepper-btn" onclick="changeTraveler(1)">+</button>
+        </div>
+      </div>
+      <!-- Calendar -->
+      <div class="section-label">Pilih tanggal keberangkatan</div>
+      <div class="calendar-box">
+        <div class="cal-header">
+          <button class="cal-nav">‹</button>
+          <div class="cal-month">Juni 2025</div>
+          <button class="cal-nav">›</button>
+        </div>
+        <div class="cal-days">
+          <div class="cal-day-name">Min</div><div class="cal-day-name">Sen</div><div class="cal-day-name">Sel</div><div class="cal-day-name">Rab</div><div class="cal-day-name">Kam</div><div class="cal-day-name">Jum</div><div class="cal-day-name">Sab</div>
+          <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day" onclick="selectDate(this)">1</div>
+          <div class="cal-day" onclick="selectDate(this)">2</div><div class="cal-day full">3</div><div class="cal-day" onclick="selectDate(this)">4</div><div class="cal-day" onclick="selectDate(this)">5</div><div class="cal-day full">6</div><div class="cal-day full">7</div><div class="cal-day" onclick="selectDate(this)">8</div>
+          <div class="cal-day today" onclick="selectDate(this)">9</div><div class="cal-day" onclick="selectDate(this)">10</div><div class="cal-day" onclick="selectDate(this)">11</div><div class="cal-day" onclick="selectDate(this)">12</div><div class="cal-day full">13</div><div class="cal-day full">14</div><div class="cal-day selected" onclick="selectDate(this)">15</div>
+          <div class="cal-day" onclick="selectDate(this)">16</div><div class="cal-day" onclick="selectDate(this)">17</div><div class="cal-day" onclick="selectDate(this)">18</div><div class="cal-day" onclick="selectDate(this)">19</div><div class="cal-day" onclick="selectDate(this)">20</div><div class="cal-day" onclick="selectDate(this)">21</div><div class="cal-day" onclick="selectDate(this)">22</div>
+          <div class="cal-day" onclick="selectDate(this)">23</div><div class="cal-day" onclick="selectDate(this)">24</div><div class="cal-day full">25</div><div class="cal-day full">26</div><div class="cal-day" onclick="selectDate(this)">27</div><div class="cal-day" onclick="selectDate(this)">28</div><div class="cal-day" onclick="selectDate(this)">29</div>
+          <div class="cal-day" onclick="selectDate(this)">30</div>
+        </div>
+        <div class="cal-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#1B2A4A"></div>Dipilih</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F0A0B0"></div>Full booking</div>
+          <div class="legend-item"><div class="legend-dot" style="border:1.5px solid #2E4A7A"></div>Hari ini</div>
+        </div>
+      </div>
+      <!-- Jam keberangkatan -->
+      <div class="section-label">Pilih sesi keberangkatan</div>
+      <div class="time-row">
+        <div class="time-chip selected" data-sesi="pagi" onclick="selectSesi(this)"><div class="time-chip-label">🌅 Pagi</div><div class="time-chip-sub">06.00 – 07.00</div></div>
+        <div class="time-chip" data-sesi="siang" onclick="selectSesi(this)"><div class="time-chip-label">☀️ Siang</div><div class="time-chip-sub">10.00 – 11.00</div></div>
+        <div class="time-chip" data-sesi="sore" onclick="selectSesi(this)"><div class="time-chip-label">🌇 Sore</div><div class="time-chip-sub">14.00 – 15.00</div></div>
+      </div>
+      <div id="jadwal-preview" style="background:#FBF3E4;border-radius:12px;padding:10px 12px;margin-top:8px;margin-bottom:4px;font-size:11px;color:#7A5010;line-height:2;border-left:3px solid #C8923A"></div>
+      <!-- Data traveler -->
+      <div class="section-label">Data traveler</div>
+      <div class="info-box">
+        <div class="info-field"><span class="info-icon">👤</span><input class="info-input" id="traveler-name" type="text" placeholder="Nama lengkap traveler"></div>
+        <div class="info-field"><span class="info-icon">📱</span><input class="info-input" id="traveler-phone" type="tel" placeholder="Nomor HP (08xxx)"></div>
+      </div>
+      <!-- Pickup -->
+      <div class="section-label">Titik penjemputan</div>
+      <div class="pickup-box">
+        <span style="font-size:18px;color:#2E4A7A">📍</span>
+        <input class="pickup-input" id="pickup-loc" placeholder="Contoh: Hotel Novotel, Lobby">
+      </div>
+      <!-- Catatan -->
+      <div class="section-label">Catatan khusus (opsional)</div>
+      <div class="request-box">
+        <textarea class="request-input" placeholder="Contoh: ada anggota vegetarian, butuh kursi roda, dsb."></textarea>
+      </div>
+      <!-- Cancel policy -->
+      <div class="cancel-box">
+        <span style="font-size:16px;flex-shrink:0">🛡️</span>
+        <div class="cancel-text"><strong>Kebijakan pembatalan:</strong> Potongan admin 25%. Dana dikembalikan 75% tanpa batas waktu.</div>
+      </div>
+      <!-- Ringkasan -->
+      <div class="section-label">Ringkasan biaya</div>
+      <div class="summary-box">
+        <div class="summary-row"><span class="summary-label">Paket</span><span class="summary-val" id="sum-paket">Gold (3 Destinasi)</span></div>
+        <div class="summary-row"><span class="summary-label">Durasi</span><span class="summary-val" id="sum-durasi">2 Hari 1 Malam</span></div>
+        <div class="summary-row"><span class="summary-label">Harga per orang</span><span class="summary-val" id="sum-price-per">Rp 650.000</span></div>
+        <div class="summary-row"><span class="summary-label">Jumlah traveler</span><span class="summary-val" id="traveler-summary">× 2 orang</span></div>
+        <div class="summary-total">
+          <div class="total-label">Total Bayar</div>
+          <div class="total-val" id="total-val">Rp 1.300.000</div>
+        </div>
+      </div>
+      <button class="book-btn" id="book-btn" onclick="goToPayment()">🔒 Lanjut Bayar — Rp 1.300.000</button>
+      <div class="wa-note">Detail booking dikirim ke <span>WhatsApp</span> kamu otomatis</div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 4: PEMBAYARAN ========== -->
+  <div class="screen" id="s-payment">
+    <div class="pay-header">
+      <div class="step-bar">
+        <div class="step done"><div class="step-dot">✓</div><span>Guide</span></div>
+        <div class="step-line"></div>
+        <div class="step done"><div class="step-dot">✓</div><span>Booking</span></div>
+        <div class="step-line"></div>
+        <div class="step active"><div class="step-dot">3</div><span>Bayar</span></div>
+      </div>
+      <button class="back-btn-hdr" onclick="showScreen('s-booking')">← Kembali</button>
+      <h1 style="font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;color:white">Pembayaran</h1>
+      <p style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px">Selesaikan pembayaran sebelum waktu habis</p>
+      <div class="pay-order-card">
+        <div class="pay-order-title">Ringkasan Pesanan</div>
+        <div class="pay-order-row"><span class="pay-order-label">Guide</span><span class="pay-order-val" id="pay-guide-name">Budi Santoso</span></div>
+        <div class="pay-order-row"><span class="pay-order-label">Paket</span><span class="pay-order-val" id="pay-paket-name">Gold · 3 Destinasi</span></div>
+        <div class="pay-order-row"><span class="pay-order-label">Tanggal</span><span class="pay-order-val">15 Juni 2025</span></div>
+        <div class="pay-order-row"><span class="pay-order-label">Peserta</span><span class="pay-order-val" id="pay-peserta">2 orang</span></div>
+        <div class="pay-order-row total">
+          <div><div class="pay-order-label">Total</div><div class="pay-total-big" id="pay-total-big">Rp 1.300.000</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <!-- Timer -->
+      <div class="timer-box">
+        <div class="timer-label">⏳ Selesaikan dalam</div>
+        <div class="timer-val" id="pay-timer">14:59</div>
+      </div>
+      <div class="section-label">Pilih metode pembayaran</div>
+
+      <!-- Transfer Bank -->
+      <div class="pay-method-card">
+        <div class="pay-method-header" onclick="toggleMethod('bank')">
+          <div class="pay-method-icon" style="background:#EEF4FF">🏦</div>
+          <div><div class="pay-method-name">Transfer Bank</div><div class="pay-method-sub">BRI, BCA, Mandiri, BNI</div></div>
+          <div class="pay-radio selected" id="radio-bank"></div>
+        </div>
+        <div class="pay-method-body open" id="body-bank">
+          <div style="font-size:12px;color:#888;margin-bottom:6px;margin-top:4px">Pilih bank tujuan:</div>
+          <div class="bank-list">
+            <div class="bank-chip selected" onclick="selectBank(this,'BRI')"><div class="bank-chip-name">BRI</div><div class="bank-chip-type">Virtual Account</div></div>
+            <div class="bank-chip" onclick="selectBank(this,'BCA')"><div class="bank-chip-name">BCA</div><div class="bank-chip-type">Virtual Account</div></div>
+            <div class="bank-chip" onclick="selectBank(this,'Mandiri')"><div class="bank-chip-name">Mandiri</div><div class="bank-chip-type">Virtual Account</div></div>
+            <div class="bank-chip" onclick="selectBank(this,'BNI')"><div class="bank-chip-name">BNI</div><div class="bank-chip-type">Virtual Account</div></div>
+          </div>
+          <div class="va-input-box">
+            <div class="va-label" id="va-label">Nomor Virtual Account BRI</div>
+            <div class="va-number">0081 2345 6789 0012</div>
+            <div class="va-copy" onclick="this.textContent='✓ Tersalin!'">📋 Salin Nomor</div>
+          </div>
+          <div style="font-size:11px;color:#7A8FA8;margin-top:8px;line-height:1.6">Transfer tepat sesuai nominal. Terverifikasi otomatis dalam 1–5 menit.</div>
+        </div>
+      </div>
+
+      <!-- E-Wallet -->
+      <div class="pay-method-card">
+        <div class="pay-method-header" onclick="toggleMethod('ewallet')">
+          <div class="pay-method-icon" style="background:#EEF2FA">💳</div>
+          <div><div class="pay-method-name">E-Wallet</div><div class="pay-method-sub">GoPay, OVO, Dana, ShopeePay</div></div>
+          <div class="pay-radio" id="radio-ewallet"></div>
+        </div>
+        <div class="pay-method-body" id="body-ewallet">
+          <div style="font-size:12px;color:#888;margin-bottom:6px;margin-top:4px">Pilih e-wallet:</div>
+          <div class="ewallet-list">
+            <div class="ewallet-chip selected" onclick="selectEwallet(this)"><div class="ewallet-icon">🟢</div><div class="ewallet-name">GoPay</div></div>
+            <div class="ewallet-chip" onclick="selectEwallet(this)"><div class="ewallet-icon">🟣</div><div class="ewallet-name">OVO</div></div>
+            <div class="ewallet-chip" onclick="selectEwallet(this)"><div class="ewallet-icon">🔵</div><div class="ewallet-name">Dana</div></div>
+            <div class="ewallet-chip" onclick="selectEwallet(this)"><div class="ewallet-icon">🟠</div><div class="ewallet-name">ShopeePay</div></div>
+            <div class="ewallet-chip" onclick="selectEwallet(this)"><div class="ewallet-icon">🔴</div><div class="ewallet-name">LinkAja</div></div>
+          </div>
+          <div style="background:#F7F3F0;border-radius:10px;padding:10px;margin-top:10px;font-size:12px;color:#888;line-height:1.6">Kamu akan diarahkan ke aplikasi GoPay untuk menyelesaikan pembayaran secara otomatis.</div>
+        </div>
+      </div>
+
+      <!-- QRIS -->
+      <div class="pay-method-card">
+        <div class="pay-method-header" onclick="toggleMethod('qris')">
+          <div class="pay-method-icon" style="background:#F0F8FF">📱</div>
+          <div><div class="pay-method-name">QRIS</div><div class="pay-method-sub">Scan dengan semua e-wallet</div></div>
+          <div class="pay-radio" id="radio-qris"></div>
+        </div>
+        <div class="pay-method-body" id="body-qris">
+          <div class="qris-box">
+            <div class="qris-img">⬛</div>
+            <div style="font-size:13px;font-weight:700;color:#3A1E2E;margin-bottom:4px">Scan QR Code</div>
+            <div class="qris-note">Scan menggunakan GoPay, OVO, Dana, ShopeePay, atau aplikasi bank apapun yang mendukung QRIS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="security-note">
+        <span style="font-size:20px">🔒</span>
+        <div class="security-text"><strong>Pembayaran Aman & Terlindungi</strong><br>Dana kamu disimpan TripGuide (escrow) dan baru dicairkan ke guide setelah trip selesai.</div>
+      </div>
+
+      <button class="pay-btn" onclick="doPayment()" id="pay-btn">🔒 Bayar Sekarang — Rp 1.300.000</button>
+      <div class="pay-cancel-link" onclick="showScreen('s-home')">Batalkan Booking</div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 5: SUKSES ========== -->
+  <div class="screen" id="s-success">
+    <div class="status-bar" style="position:sticky;top:0"><span>9:41</span><span>100%</span></div>
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Pembayaran Berhasil!</div>
+      <div class="success-sub">Booking kamu sudah dikonfirmasi. Detail perjalanan akan dikirim ke WhatsApp kamu.</div>
+      <div class="booking-code-box">
+        <div class="booking-code-label">Kode Booking</div>
+        <div class="booking-code-val" id="booking-code">TG-8821</div>
+      </div>
+      <div class="success-detail-box">
+        <div class="success-row"><span class="success-label">Tour Guide</span><span class="success-val" id="suc-guide">Budi Santoso ✓</span></div>
+        <div class="success-row"><span class="success-label">Paket</span><span class="success-val" id="suc-paket">Gold · 3 Destinasi</span></div>
+        <div class="success-row"><span class="success-label">Tanggal</span><span class="success-val">15 Juni 2025</span></div>
+        <div class="success-row"><span class="success-label">Waktu</span><span class="success-val">06.00 – 09.00</span></div>
+        <div class="success-row"><span class="success-label">Peserta</span><span class="success-val" id="suc-peserta">2 orang</span></div>
+        <div class="success-row"><span class="success-label">Total Bayar</span><span class="success-val" id="suc-total" style="color:#1B2A4A">Rp 1.300.000</span></div>
+        <div class="success-row"><span class="success-label">Status</span><span class="success-val" style="color:#1A7A40">✓ Lunas</span></div>
+      </div>
+      <button class="wa-btn">💬 Lihat di WhatsApp</button>
+      <button class="home-back-btn" onclick="goHome()">🏠 Kembali ke Beranda</button>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+// =============================================
+// DATA TOUR GUIDE
+// =============================================
+const guides = [
+  { id:'bs', init:'BS', name:'Budi Santoso', city:'solo', cityLabel:'Solo, Jawa Tengah', color:'#1B2A4A', rating:'4.9', trips:'187', promoted:true,
+    bio:'Halo! Saya Budi, tour guide berpengalaman 5 tahun di Solo & sekitarnya. Saya akan memandu kamu menjelajahi keindahan budaya Jawa yang autentik.',
+    dests:['Keraton Kasunanan','Pasar Gede','Kampung Batik Laweyan','Taman Sriwedari','Pura Mangkunegaran'],
+    tags:['Budaya','Kuliner'], priceBase: 200000 },
+  { id:'rp', init:'RP', name:'Ratna Pertiwi', city:'solo', cityLabel:'Solo, Jawa Tengah', color:'#8B4513', rating:'4.8', trips:'134', promoted:true,
+    bio:'Hai, saya Ratna! Lahir dan besar di Solo, saya spesialis wisata kuliner dan heritage Kota Bengawan. Dari nasi liwet, serabi notosuman, hingga batik mewah — saya kenalkan semuanya!',
+    dests:['Pasar Triwindu','Ndalem Wuryaningratan','Galeri Batik Mahkota','Taman Balekambang','Kampung Laweyan'],
+    tags:['Kuliner','Budaya'], priceBase: 185000 },
+  { id:'yp', init:'YP', name:'Yusuf Prabowo', city:'solo', cityLabel:'Solo, Jawa Tengah', color:'#2D527B', rating:'4.7', trips:'98', promoted:false,
+    bio:'Yusuf di sini! Guide muda Solo yang fokus wisata sejarah dan hidden gem. Saya tahu sudut-sudut kota yang jarang dijamah turis tapi kaya cerita.',
+    dests:['Museum Radya Pustaka','Benteng Vastenburg','Loji Gandrung','Pasar Klewer','Masjid Agung Solo'],
+    tags:['Sejarah','Budaya'], priceBase: 175000 },
+  { id:'ds', init:'DS', name:'Dewi Setyowati', city:'solo', cityLabel:'Solo, Jawa Tengah', color:'#6B3A6B', rating:'4.9', trips:'211', promoted:true,
+    bio:'Dewi — guide Solo berpengalaman 8 tahun, spesialis wisata keluarga dan edukasi budaya. Saya pastikan semua umur bisa menikmati perjalanan dengan penuh makna!',
+    dests:['Sangiran (Situs UNESCO)','Keraton Kasunanan','Pasar Gede','Wayang Orang Sriwedari','Galeri Batik'],
+    tags:['Keluarga','Budaya'], priceBase: 220000 },
+];
+
+// =============================================
+// STATE
+// =============================================
+let currentCity = 'solo';
+let currentGuide = guides[0];
+let travelerCount = 1;
+let currentPaket = 'silver';
+
+const paketData = {
+  silver:   { label:'Silver',   destCount:2, durasi:'1 Hari', dests:['Keraton Kasunanan — 08.00 s/d 11.00','Pasar Gede — 12.00 s/d 15.00'], include:'Makan siang + Snack 2x', price:0, borderColor:'#4A7AAA', selClass:'sel-silver' },
+  gold:     { label:'Gold',     destCount:3, durasi:'2 Hari 1 Malam', dests:['Keraton Kasunanan — 08.00 s/d 11.00','Kampung Batik Laweyan — 12.00 s/d 15.00','Pura Mangkunegaran — 16.00 s/d 18.00'], include:'Hotel 1 malam + Makan 3x', price:0, borderColor:'#C8923A', selClass:'sel-gold' },
+  platinum: { label:'Platinum', destCount:5, durasi:'3 Hari 2 Malam', dests:['Keraton Kasunanan — 08.00 s/d 10.30','Pasar Gede — 11.00 s/d 13.00','Kampung Batik Laweyan — 14.00 s/d 16.00','Pura Mangkunegaran — Hari ke-2 (full day)','Sangiran UNESCO — Hari ke-3 (full day)'], include:'Hotel 2 malam + Makan 6x + Transport', price:0, borderColor:'#A044CC', selClass:'sel-platinum' },
+};
+
+// =============================================
+// CITY FILTER
+// =============================================
+function toggleCityDropdown() {
+  const dd = document.getElementById('city-dropdown');
+  const arrow = document.getElementById('city-arrow');
+  dd.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function selectCity(city, label) {
+  currentCity = city;
+  document.getElementById('selected-city-label').textContent = label;
+  document.querySelectorAll('.city-option-check').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.city-option').forEach(el => el.classList.remove('selected'));
+  const chk = document.getElementById('chk-' + city);
+  if (chk) { chk.style.display = 'inline'; chk.closest('.city-option').classList.add('selected'); }
+  toggleCityDropdown();
+  renderGuides();
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', function(e) {
+  const wrap = document.querySelector('.city-selector-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('city-dropdown').classList.remove('open');
+    document.getElementById('city-arrow').classList.remove('open');
+  }
+});
+
+// =============================================
+// RENDER GUIDES
+// =============================================
+function renderGuides() {
+  const filtered = guides.filter(g => g.city === currentCity);
+  const promoted = filtered.filter(g => g.promoted);
+  const all = filtered;
+
+  // Update section titles
+  document.getElementById('featured-title').textContent = '🔥 Guide Promoted di Solo';
+  document.getElementById('list-title').textContent = '📌 Semua Guide di Solo';
+
+  // Horizontal scroll (promoted)
+  const scrollEl = document.getElementById('guide-scroll-featured');
+  if (promoted.length === 0) {
+    scrollEl.innerHTML = '<div style="font-size:12px;color:#7A8FA8;padding:10px 0 14px">Belum ada guide promoted di kota ini.</div>';
+  } else {
+    scrollEl.innerHTML = promoted.map(g => `
+      <div class="guide-card" onclick="openProfile('${g.id}')">
+        <div class="guide-card-header" style="background:linear-gradient(135deg,${g.color},${g.color}99)">
+          <div class="guide-card-avatar" style="background:${g.color}">${g.init}</div>
+          <div class="guide-card-badge" style="background:linear-gradient(90deg,#FF8C00,#FFB830)">🔥 PROMOTED</div>
+        </div>
+        <div class="guide-card-info">
+          <div class="guide-card-name">${g.name}</div>
+          <div class="guide-card-loc">📍 ${g.cityLabel}</div>
+          <div class="guide-card-bottom">
+            <div class="guide-rating">⭐ ${g.rating}</div>
+            <div class="guide-price">ab Rp ${Math.round(g.priceBase/1000)}rb</div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // List all
+  const listEl = document.getElementById('guide-list-container');
+  if (all.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-text">Belum ada guide di kota ini</div><div class="empty-state-sub">Coba pilih kota lain atau "Semua Kota"</div></div>`;
+  } else {
+    listEl.innerHTML = all.map(g => `
+      <div class="guide-list-card ${g.promoted ? 'promoted' : ''}" onclick="openProfile('${g.id}')">
+        <div class="guide-list-avatar ${g.promoted ? 'promoted-ring' : ''}" style="background:${g.color}">${g.init}</div>
+        <div class="guide-list-info">
+          <div class="guide-list-name-row">
+            <div class="guide-list-name">${g.name}</div>
+            ${g.promoted ? '<span class="promoted-badge">🔥 PROMOTED</span>' : ''}
+          </div>
+          <div class="guide-list-loc">📍 ${g.cityLabel}</div>
+          <div class="guide-list-tags">${g.tags.map(t => `<span class="guide-tag">${t}</span>`).join('')}</div>
+        </div>
+        <div class="guide-list-right">
+          <div class="guide-list-rating">⭐ ${g.rating}</div>
+          <div class="guide-list-trips">${g.trips} trip</div>
+          <div class="guide-list-price">ab Rp ${Math.round(g.priceBase/1000)}rb</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// =============================================
+// PROFILE
+// =============================================
+function openProfile(id) {
+  currentGuide = guides.find(g => g.id === id) || guides[0];
+  const g = currentGuide;
+  document.getElementById('prof-avatar').textContent = g.init;
+  document.getElementById('prof-avatar').style.background = g.color;
+  document.getElementById('prof-name').textContent = g.name;
+  document.getElementById('prof-loc').textContent = '📍 ' + g.cityLabel;
+  document.getElementById('prof-rating').textContent = g.rating;
+  document.getElementById('prof-trips').textContent = g.trips;
+  document.getElementById('prof-bio').textContent = g.bio;
+  document.getElementById('prof-dests').innerHTML = g.dests.map(d => `<span class="dest-chip">${d}</span>`).join('');
+  const pb = Math.round(g.priceBase/1000);
+  document.getElementById('pp-silver').textContent = 'Rp ' + pb + 'rb';
+  document.getElementById('pp-gold').textContent = 'Rp ' + Math.round(pb*1.75) + 'rb';
+  document.getElementById('pp-platinum').textContent = 'Rp ' + Math.round(pb*3.2) + 'rb';
+  showScreen('s-profile');
+  scrollToTop();
+}
+
+// =============================================
+// BOOKING
+// =============================================
+function goToBooking() {
+  const g = currentGuide;
+  document.getElementById('bk-avatar').textContent = g.init;
+  document.getElementById('bk-avatar').style.background = g.color;
+  document.getElementById('bk-name').textContent = g.name;
+  document.getElementById('bk-meta').textContent = g.cityLabel + ' · ⭐ ' + g.rating;
+  // set paket prices from guide
+  paketData.silver.price = g.priceBase;
+  paketData.gold.price = Math.round(g.priceBase * 1.75);
+  paketData.platinum.price = Math.round(g.priceBase * 3.2);
+  currentSesi = 'pagi';
+  document.querySelectorAll('.time-chip').forEach(ch => ch.classList.remove('selected'));
+  const pagiChip = document.querySelector('[data-sesi="pagi"]');
+  if(pagiChip) pagiChip.classList.add('selected');
+  selectPaket('silver');
+  showScreen('s-booking');
+  scrollToTop();
+}
+
+function selectPaket(paket) {
+  currentPaket = paket;
+  ['silver','gold','platinum'].forEach(k => {
+    const el = document.getElementById('pkg-' + k);
+    if (el) { el.className = 'paket-card paket-' + k; if (k === paket) el.classList.add(paketData[k].selClass); }
+  });
+  const d = paketData[paket];
+  document.getElementById('paket-detail-box').style.borderLeftColor = d.borderColor;
+  const slots = sesiSlots[currentSesi] ? sesiSlots[currentSesi][paket] : d.dests;
+  document.getElementById('dest-list').innerHTML = (slots || d.dests).map(dest =>
+    `<div class="dest-item"><div class="dest-dot" style="background:${d.borderColor}"></div>${dest}</div>`).join('');
+  updateJadwalPreview();
+  document.getElementById('paket-durasi-val').textContent = d.durasi;
+  document.getElementById('paket-include').textContent = d.include;
+  document.getElementById('paket-price-display').textContent = 'Rp ' + d.price.toLocaleString('id-ID');
+  document.getElementById('stay-banner').style.display = (paket === 'gold' || paket === 'platinum') ? 'flex' : 'none';
+  if (paket === 'platinum') document.getElementById('stay-banner-text').innerHTML = '<strong>3 Hari 2 Malam</strong> — Hotel 2 malam sudah termasuk dalam Paket Platinum';
+  if (paket === 'gold') document.getElementById('stay-banner-text').innerHTML = '<strong>2 Hari 1 Malam</strong> — Hotel sudah termasuk dalam Paket Gold';
+  updateSummary();
+}
+
+function changeTraveler(delta) {
+  travelerCount = Math.max(1, Math.min(3, travelerCount + delta));
+  document.getElementById('traveler-count').textContent = travelerCount;
+  const atMax = travelerCount >= 3;
+  document.getElementById('traveler-max-note').textContent = atMax ? '🔴 Sudah maks 3 orang' : 'Maks. 3 orang per trip';
+  document.getElementById('traveler-max-note').style.color = atMax ? '#D63030' : '';
+  updateSummary();
+}
+
+function updateSummary() {
+  const d = paketData[currentPaket];
+  const total = d.price * travelerCount;
+  document.getElementById('sum-paket').textContent = d.label + ' (' + d.destCount + ' Destinasi)';
+  document.getElementById('sum-durasi').textContent = d.durasi;
+  document.getElementById('sum-price-per').textContent = 'Rp ' + d.price.toLocaleString('id-ID');
+  document.getElementById('traveler-summary').textContent = '× ' + travelerCount + ' orang';
+  document.getElementById('total-val').textContent = 'Rp ' + total.toLocaleString('id-ID');
+  document.getElementById('book-btn').textContent = '🔒 Lanjut Bayar — Rp ' + total.toLocaleString('id-ID');
+}
+
+function selectDate(el) {
+  document.querySelectorAll('.cal-day.selected').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+let currentSesi = 'pagi';
+
+// Slot waktu per sesi per paket
+const sesiSlots = {
+  pagi: {
+    silver:   ['Keraton Kasunanan — 06.00 s/d 09.00','Pasar Gede — 10.00 s/d 13.00'],
+    gold:     ['Keraton Kasunanan — 06.00 s/d 08.30','Pasar Gede — 09.00 s/d 11.30','Kampung Batik Laweyan — 13.00 s/d 15.30'],
+    platinum: ['Keraton Kasunanan — 06.00 s/d 08.30','Pasar Gede — 09.00 s/d 11.00','Kampung Batik Laweyan — 12.00 s/d 14.00','Pura Mangkunegaran — Hari ke-2 (full day)','Sangiran UNESCO — Hari ke-3 (full day)'],
+  },
+  siang: {
+    silver:   ['Pura Mangkunegaran — 10.00 s/d 13.00','Taman Sriwedari — 14.00 s/d 17.00'],
+    gold:     ['Pura Mangkunegaran — 10.00 s/d 12.30','Taman Balekambang — 13.00 s/d 15.30','Kampung Batik Laweyan — 16.00 s/d 18.00'],
+    platinum: ['Pura Mangkunegaran — 10.00 s/d 12.00','Taman Sriwedari — 13.00 s/d 15.00','Kampung Batik Laweyan — 15.30 s/d 17.30','Keraton Kasunanan — Hari ke-2 (full day)','Sangiran UNESCO — Hari ke-3 (full day)'],
+  },
+  sore: {
+    silver:   ['Taman Sriwedari — 14.00 s/d 17.00','Pasar Triwindu — 17.30 s/d 20.00'],
+    gold:     ['Taman Sriwedari — 14.00 s/d 16.30','Pasar Triwindu — 17.00 s/d 19.30','Keraton Kasunanan — Besok 08.00 s/d 11.00'],
+    platinum: ['Taman Sriwedari — 14.00 s/d 16.00','Pasar Triwindu — 16.30 s/d 18.30','Keraton Kasunanan — Besok 08.00 s/d 10.30','Kampung Batik Laweyan — Hari ke-2 (full day)','Sangiran UNESCO — Hari ke-3 (full day)'],
+  },
+};
+
+function selectSesi(el) {
+  document.querySelectorAll('.time-chip.selected').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentSesi = el.dataset.sesi;
+  updateJadwalPreview();
+  selectPaket(currentPaket); // re-render dest list with new sesi
+}
+
+function updateJadwalPreview() {
+  const slots = sesiSlots[currentSesi][currentPaket];
+  const sesiLabel = {'pagi':'🌅 Sesi Pagi','siang':'☀️ Sesi Siang','sore':'🌇 Sesi Sore'}[currentSesi];
+  const icons = ['🕗','🕛','🕓','🕗','🕛'];
+  document.getElementById('jadwal-preview').innerHTML =
+    '<strong>' + sesiLabel + ' — Jadwal Destinasi:</strong><br>' +
+    slots.map((s,i) => icons[i] + ' ' + s).join('<br>');
+}
+
+// =============================================
+// PAYMENT
+// =============================================
+let timerInterval;
+
+function goToPayment() {
+  const d = paketData[currentPaket];
+  const total = d.price * travelerCount;
+  const g = currentGuide;
+  document.getElementById('pay-guide-name').textContent = g.name;
+  document.getElementById('pay-paket-name').textContent = d.label + ' · ' + d.destCount + ' Tempat Wisata';
+  document.getElementById('pay-peserta').textContent = travelerCount + ' orang';
+  document.getElementById('pay-total-big').textContent = 'Rp ' + total.toLocaleString('id-ID');
+  document.getElementById('pay-btn').textContent = '🔒 Bayar Sekarang — Rp ' + total.toLocaleString('id-ID');
+  showScreen('s-payment');
+  scrollToTop();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  let secs = 14 * 60 + 59;
+  timerInterval = setInterval(() => {
+    if (secs <= 0) { clearInterval(timerInterval); return; }
+    secs--;
+    const m = Math.floor(secs/60).toString().padStart(2,'0');
+    const s = (secs%60).toString().padStart(2,'0');
+    document.getElementById('pay-timer').textContent = m + ':' + s;
+  }, 1000);
+}
+
+function toggleMethod(method) {
+  const methods = ['bank','ewallet','qris'];
+  methods.forEach(m => {
+    document.getElementById('radio-' + m).className = 'pay-radio' + (m === method ? ' selected' : '');
+    document.getElementById('body-' + m).className = 'pay-method-body' + (m === method ? ' open' : '');
+  });
+}
+
+function selectBank(el, bankName) {
+  document.querySelectorAll('.bank-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('va-label').textContent = 'Nomor Virtual Account ' + bankName;
+}
+
+function selectEwallet(el) {
+  document.querySelectorAll('.ewallet-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function doPayment() {
+  clearInterval(timerInterval);
+  const d = paketData[currentPaket];
+  const total = d.price * travelerCount;
+  const g = currentGuide;
+  const code = 'TG-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('booking-code').textContent = code;
+  document.getElementById('suc-guide').textContent = g.name + ' ✓';
+  document.getElementById('suc-paket').textContent = d.label + ' · ' + d.destCount + ' Destinasi';
+  document.getElementById('suc-peserta').textContent = travelerCount + ' orang';
+  document.getElementById('suc-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+  showScreen('s-success');
+  scrollToTop();
+}
+
+// =============================================
+// NAVIGATION
+// =============================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  showScreen('s-home');
+  scrollToTop();
+}
+
+function goToBooking_fromHome(id) {
+  currentGuide = guides.find(g => g.id === id) || guides[0];
+  goToBooking();
+}
+
+function scrollToTop() {
+  document.getElementById('app').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =============================================
+// INIT
+// =============================================
+renderGuides();
+selectPaket('silver');
+updateJadwalPreview();
+</script>
+</body>
+</html>
